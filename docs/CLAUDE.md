@@ -1,19 +1,18 @@
 # Connect Claude
 
-## Supported remote MCP route
+## Supported route and account limits
 
-Anthropic documents remote MCP server connections from the Claude Messages API through its MCP Connector beta. It supports HTTPS Streamable HTTP (and SSE), OAuth bearer tokens, and tool allow/deny lists. Its current documented flow expects the API caller to obtain and refresh the OAuth token, then pass it as `authorization_token`. The feature is subject to Anthropic API beta availability and API billing. [Anthropic MCP Connector documentation](https://docs.anthropic.com/en/docs/agents-and-tools/mcp-connector)
+Anthropic documents remote MCP through its **Messages API MCP Connector beta**. This is a server-side API integration, not a direct custom connector in Claude.ai. The API caller must obtain and refresh the MCP OAuth token, then pass it as `authorization_token` on API requests. Only tool calls are supported, which matches this server. See [Anthropic's MCP Connector guide](https://docs.anthropic.com/en/docs/agents-and-tools/mcp-connector).
 
-The MCP Worker must be deployed first. Use:
+Claude.ai is for people age 18 and over. This project's account holder is under 18, so do not connect through Claude.ai or try to bypass that limit. Anthropic also states that developers serving minors through its API have additional requirements; an API integration is not an automatic workaround. See [Anthropic's policy overview](https://www.anthropic.com/policy).
 
-```text
-https://fernando-alonso-mcp.kazem-texora-bot.workers.dev/mcp
-```
+## For an eligible API integration
 
-## Claude Messages API setup
+After the responsible API account holder has confirmed eligibility, API access, beta availability and billing:
 
-1. Configure your own server-side application to complete OAuth authorization-code + PKCE with the MCP server and retain/refresh the resulting MCP access token securely.
-2. Send a Messages API request with an MCP server entry and MCP toolset. Enable only the required tools and scopes. The example below is schematic; the token is a runtime value held server-side, never a literal committed into code.
+1. Build a server-side app that completes OAuth authorization-code + PKCE with the MCP server and stores/refreshes the OAuth access token securely.
+2. Send Messages API requests with the MCP server URL and the server-side OAuth token. Allow only the memory tools you intend to use and keep `memory:write` disabled until needed.
+3. Never put the REST `API_TOKEN` in Claude or client code. Use an approved server-side configuration for Anthropic API credentials and OAuth tokens.
 
 ```json
 {
@@ -39,8 +38,4 @@ https://fernando-alonso-mcp.kazem-texora-bot.workers.dev/mcp
 }
 ```
 
-Add `create_memory`, `update_memory`, and `archive_memory` to the allowlist only if the OAuth grant includes `memory:write`. Anthropic's connector beta currently supports tool calls rather than every MCP feature (such as resources/prompts), which matches this adapter's tool-only design.
-
-## Claude Code or Claude app UI
-
-Remote MCP support can vary by Claude client and account. Claude Code or a Claude app's custom-connector UI must support remote Streamable HTTP and OAuth for this server; verify in that client's current settings/help. The Messages API route above is the documented fallback. Do not use the REST API token as the MCP authorization token.
+The Messages API beta requires its current beta header/version and API credentials; use Anthropic's linked documentation rather than copying the schematic above as a complete request. Add mutation tools only when the OAuth grant has `memory:write` and the API caller is authorized to use them.
