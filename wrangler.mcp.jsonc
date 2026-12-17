@@ -1,0 +1,30 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "fernando-alonso-mcp",
+	"main": "src/mcp.ts",
+	"compatibility_date": "2026-12-17",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	"upload_source_maps": false,
+	"vars": {
+		"MCP_RESOURCE": "https://fernando-alonso-mcp.kazem-texora-bot.workers.dev/mcp",
+		"MEMORY_API_URL": "https://ai-shared-memory.kazem-texora-bot.workers.dev"
+	},
+	"secrets": { "required": ["API_TOKEN", "MCP_OWNER_PASSWORD"] },
+	"kv_namespaces": [
+		{ "binding": "OAUTH_KV", "id": "34cfcbd13b6c48c99d2ded54c54563de" }
+	],
+	"env": {
+		"local": {
+			"name": "fernando-alonso-mcp-local",
+			"vars": {
+				"MCP_RESOURCE": "http://127.0.0.1:8788/mcp",
+				"MEMORY_API_URL": "http://127.0.0.1:8787"
+			},
+			"secrets": { "required": ["API_TOKEN", "MCP_OWNER_PASSWORD"] },
+			"kv_namespaces": [
+				{ "binding": "OAUTH_KV", "id": "34cfcbd13b6c48c99d2ded54c54563de" }
+			]
+		}
+	}
+}

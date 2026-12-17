@@ -1,0 +1,30 @@
+{
+  "name": "ai-shared-memory",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+		"dev:mcp": "wrangler dev --config wrangler.mcp.jsonc --env local --port 8788",
+    "start": "wrangler dev",
+    "test": "vitest run",
+		"test:d1": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-local-d1.ps1",
+		"test:typecheck": "tsc --noEmit -p test/tsconfig.json",
+    "typecheck": "tsc --noEmit",
+		"cf-typegen": "wrangler types",
+		"cf-typegen:mcp": "wrangler types worker-configuration.mcp.d.ts --config wrangler.mcp.jsonc --env-interface McpEnv"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.4.3",
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^5.5.2",
+    "vitest": "~5.0.3",
+    "wrangler": "^4.173.0"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.4.2",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "agents": "^0.37.0"
+  }
+}
