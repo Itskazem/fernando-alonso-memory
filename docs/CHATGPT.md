@@ -14,7 +14,7 @@ OpenAI currently supports remote custom MCP servers on ChatGPT Business and Ente
    https://fernando-alonso-mcp.kazem-texora-bot.workers.dev/mcp
    ```
 
-4. Select OAuth when asked for authentication. ChatGPT completes the OAuth flow with this server; enter the owner password only on the server's consent page. Never enter the REST `API_TOKEN`.
+4. Select OAuth when asked for authentication. ChatGPT completes the OAuth flow with this server; enter the owner password only on the server's consent page. If ChatGPT requests persistent access, the consent page shows a separate optional refresh-token permission. Never enter the REST `API_TOKEN`.
 5. Review the discovered tools and start with `memory:read`. Approve `memory:write` only if you want create, update, and archive actions.
 6. Review the MCP risk notice and create the connection. Workspace admins/owners publish it if required by the plan.
 7. Start a new chat, invoke the app with `@`, and test `search_memories` first. Review every write action.

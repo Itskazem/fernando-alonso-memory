@@ -2,7 +2,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { env as bindings } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import mcpWorker, { createMemoryServer, MemoryApiClient } from "../src/mcp";
+import mcpWorker, { createMemoryServer, loginAndConsentPage, MemoryApiClient } from "../src/mcp";
 
 const API_TOKEN_FOR_TEST = "production-api-token-must-never-leak";
 const MEMORY_BODY_FOR_TEST = "private memory contents must never enter logs";
@@ -77,6 +77,13 @@ describe("MCP HTTP authentication", () => {
 	});
 });
 
+describe("OAuth consent permissions", () => {
+	it("shows long-lived access as an explicit optional permission", () => {
+		const page = loginAndConsentPage("ChatGPT", "chatgpt.com", "safe-handle", ["memory:read", "offline_access"], false);
+		expect(page).toContain('value="offline_access"> Allow this client to stay connected using refresh tokens');
+		expect(page).not.toContain('value="memory:write"');
+	});
+});
 describe("Fernando Alonso remote MCP tools", () => {
 	it("registers the five intended tools and restricts reads/writes by OAuth scopes", async () => {
 		await withMcp(["memory:read"], async (client) => {

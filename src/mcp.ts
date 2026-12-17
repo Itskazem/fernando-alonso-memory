@@ -4,7 +4,7 @@ import { createMcpHandler } from "agents/mcp/server";
 import { env as workerEnv } from "cloudflare:workers";
 import { z } from "zod";
 
-const SCOPES = ["memory:read", "memory:write"] as const;
+const SCOPES = ["memory:read", "memory:write", "offline_access"] as const;
 const SOURCE = "fernando-alonso-mcp";
 const MAX_AUTH_BODY = 8 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[47][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -140,11 +140,12 @@ function escapeHtml(value: string): string {
 	return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
 }
 
-function loginAndConsentPage(clientName: string, redirectHost: string, handle: string, scopes: string[], loopback: boolean): string {
+export function loginAndConsentPage(clientName: string, redirectHost: string, handle: string, scopes: string[], loopback: boolean): string {
 	const read = scopes.includes("memory:read") ? '<label><input type="checkbox" name="scope" value="memory:read" checked> Read/search memory</label>' : "";
 	const write = scopes.includes("memory:write") ? '<label><input type="checkbox" name="scope" value="memory:write"> Create, update, and archive memory</label>' : "";
+	const offline = scopes.includes("offline_access") ? '<label><input type="checkbox" name="scope" value="offline_access"> Allow this client to stay connected using refresh tokens</label>' : "";
 	const localWarning = loopback ? "<p><strong>This redirects to a local application. Continue only if you just started this authorization.</strong></p>" : "";
-	return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="referrer" content="no-referrer"><title>Authorize memory access</title><h1>Authorize ${escapeHtml(clientName)}</h1><p>This client will receive access to your shared memory service. Redirect destination: <strong>${escapeHtml(redirectHost)}</strong>.</p>${localWarning}<form method="post" action="/authorize"><input type="hidden" name="handle" value="${escapeHtml(handle)}"><label>Owner password <input type="password" name="owner_password" autocomplete="current-password" required></label><fieldset><legend>Permissions</legend>${read}${write}</fieldset><button name="decision" value="approve">Approve</button><button name="decision" value="deny">Deny</button></form></html>`;
+	return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="referrer" content="no-referrer"><title>Authorize memory access</title><h1>Authorize ${escapeHtml(clientName)}</h1><p>This client will receive access to your shared memory service. Redirect destination: <strong>${escapeHtml(redirectHost)}</strong>.</p>${localWarning}<form method="post" action="/authorize"><input type="hidden" name="handle" value="${escapeHtml(handle)}"><label>Owner password <input type="password" name="owner_password" autocomplete="current-password" required></label><fieldset><legend>Permissions</legend>${read}${write}${offline}</fieldset><button name="decision" value="approve">Approve</button><button name="decision" value="deny">Deny</button></form></html>`;
 }
 
 function constantTimeEqual(leftText: string, rightText: string): boolean {
@@ -263,7 +264,7 @@ const provider = new OAuthProvider<McpEnv>({
 	defaultHandler: { fetch: (request, env) => authorizationHandler(request, env as ProviderEnv) },
 	resourceMetadata: { resource: (workerEnv as unknown as McpEnv).MCP_RESOURCE, resource_name: "Fernando Alonso Shared Memory" },
 	requiredScopes: ["memory:read"],
-	scopesSupported: [...SCOPES, "offline_access"],
+	scopesSupported: [...SCOPES],
 	accessTokenTTL: 3600,
 	refreshTokenTTL: 30 * 24 * 60 * 60,
 	disallowPublicClientRegistration: false,

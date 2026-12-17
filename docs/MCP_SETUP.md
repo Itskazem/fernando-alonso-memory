@@ -10,7 +10,7 @@ The server exposes `search_memories`, `get_memory`, `create_memory`, `update_mem
 
 Clients use OAuth 2.1 authorization code flow with PKCE. The server supports OAuth metadata discovery and dynamic client registration. On authorization, the owner signs in with the separate `MCP_OWNER_PASSWORD` secret and consents to read access, optional write access, the registered client, and its redirect host.
 
-The OAuth grants use the scopes `memory:read` and `memory:write`. Request only read access if the assistant should not modify memories. The REST `API_TOKEN` is stored only as a Worker secret and used by the MCP Worker to call the existing REST API. It must never be entered into an assistant's MCP setup.
+The OAuth grants use `memory:read` and optional `memory:write`. If a client requests persistent access, the consent page separately offers optional `offline_access` for refresh tokens. Request only read access if the assistant should not modify memories. The REST `API_TOKEN` is stored only as a Worker secret and used by the MCP Worker to call the existing REST API. It must never be entered into an assistant's MCP setup.
 
 ## Deployment configuration (already completed)
 

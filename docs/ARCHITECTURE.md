@@ -32,10 +32,10 @@ Search and get are read-only. Create, update, and archive call the existing REST
 
 ## Deployment boundaries
 
-The MCP Worker has a separate config and name. Deploy it only with `npx wrangler deploy --config wrangler.mcp.jsonc`; do not deploy with the REST API's `wrangler.jsonc` when targeting the adapter. The target production OAuth resource is `https://fernando-alonso-mcp.kazem-texora-bot.workers.dev/mcp`.
+The MCP Worker has a separate config and name. Deploy it only with `npx wrangler deploy --config wrangler.mcp.jsonc`; do not deploy with the REST API's `wrangler.jsonc` when targeting the adapter. The deployed production OAuth resource is `https://fernando-alonso-mcp.kazem-texora-bot.workers.dev/mcp`.
 
-Before deployment, replace the placeholder KV namespace ID with a namespace belonging to the same Cloudflare account and configure `API_TOKEN` and `MCP_OWNER_PASSWORD` as Worker secrets. Do not run the REST migration commands for MCP: no D1 migration is used.
+The OAuth KV namespace and Worker secrets are configured. Future MCP-only releases must use `npx wrangler deploy --config wrangler.mcp.jsonc --env="" --secrets-file .wrangler/mcp-secrets.json`. Do not run the REST migration commands for MCP: no D1 migration is used.
 
 ## Verification limits
 
-Vitest covers the REST API with a fake D1 binding and exercises MCP tools through an in-memory MCP client/server transport. Separate HTTP authentication tests reject missing and invalid OAuth bearer tokens. Run `npm run test:d1` to exercise CRUD and audit behavior against Wrangler's isolated local D1 state; it does not access the remote database.
+Vitest covers the REST API with a fake D1 binding and exercises MCP tools through an in-memory MCP client/server transport. Separate HTTP authentication tests reject missing and invalid OAuth bearer tokens. Run `npm run test:d1` to exercise CRUD and audit behavior against Wrangler's isolated local D1 state; it does not access the remote database. A production read-only OAuth PKCE flow, optional refresh-token flow, write-scope denial, and REST-backed search have also been verified.
