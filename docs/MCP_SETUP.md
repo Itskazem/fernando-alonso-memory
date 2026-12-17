@@ -16,14 +16,10 @@ The OAuth grants use the scopes `memory:read` and `memory:write`. Request only r
 
 The `OAUTH_KV` namespace is configured in `wrangler.mcp.jsonc`. The free plan currently allows 100,000 reads/day and 1,000 writes to different keys/day:
 
-   ```powershell
-   npx wrangler kv namespace create OAUTH_KV
-   ```
-
 For future updates, deploy only the MCP Worker:
 
    ```powershell
-   npx wrangler deploy --config wrangler.mcp.jsonc --secrets-file .wrangler/mcp-secrets.json
+   npx wrangler deploy --config wrangler.mcp.jsonc --env="" --secrets-file .wrangler/mcp-secrets.json
    ```
 
 The existing secrets file is `.wrangler/mcp-secrets.json` and is ignored by Git. The generated owner password is stored separately at `.wrangler/mcp-owner-password.txt` for the owner to access locally. Never share either file.
